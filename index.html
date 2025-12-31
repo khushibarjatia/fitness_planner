@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack | Personalized Fitness Planner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-ring {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #6366f1;
+            color: #6366f1;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <div class="bg-indigo-600 p-2 rounded-lg">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <span class="text-xl font-bold text-slate-800 tracking-tight">FitTrack</span>
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-500">
+                    <a href="#" class="hover:text-indigo-600 transition-colors">Dashboard</a>
+                    <a href="#" class="hover:text-indigo-600 transition-colors">Workouts</a>
+                    <a href="#" class="hover:text-indigo-600 transition-colors">Diet</a>
+                    <a href="#" class="hover:text-indigo-600 transition-colors">History</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="resetBtn" class="text-xs text-slate-400 hover:text-red-500 underline">Reset Data</button>
+                    <div class="w-8 h-8 rounded-full bg-slate-200 overflow-hidden">
+                        <img src="https://ui-avatars.com/api/?name=User&background=6366f1&color=fff" alt="Profile">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Onboarding View (Hidden if user exists) -->
+        <div id="onboardingView" class="max-w-2xl mx-auto py-12">
+            <div class="glass-card rounded-3xl p-8 md:p-12">
+                <div class="text-center mb-10">
+                    <h1 class="text-3xl font-extrabold text-slate-900">Setup Your Profile</h1>
+                    <p class="text-slate-500 mt-2">Let's build a plan that works for you.</p>
+                </div>
+
+                <form id="onboardingForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Age</label>
+                            <input type="number" id="age" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Gender</label>
+                            <select id="gender" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Height (cm)</label>
+                            <input type="number" id="height" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Weight (kg)</label>
+                            <input type="number" id="weight" required class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Fitness Goal</label>
+                            <select id="goal" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                                <option value="fat-loss">Fat Loss</option>
+                                <option value="muscle-gain">Muscle Gain</option>
+                                <option value="general">General Fitness</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Environment</label>
+                                <select id="preference" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                                    <option value="gym">Gym-based</option>
+                                    <option value="home">Home (No Equipment)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Diet Preference</label>
+                                <select id="dietPref" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white transition-all">
+                                    <option value="non-veg">Non-Vegetarian</option>
+                                    <option value="veg">Vegetarian</option>
+                                    <option value="vegan">Vegan</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold text-lg hover:bg-indigo-700 transform transition active:scale-95 shadow-lg shadow-indigo-200">
+                        Generate My Plan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard View (Shown after onboarding) -->
+        <div id="dashboardView" class="hidden space-y-8 animate-in fade-in duration-500">
+            <!-- Header Summary -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 glass-card rounded-3xl p-8 flex flex-col md:flex-row items-center gap-8">
+                    <div class="relative w-32 h-32">
+                        <svg class="w-full h-full" viewBox="0 0 100 100">
+                            <circle class="text-slate-100" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50"/>
+                            <circle id="progressCircle" class="text-indigo-600 progress-ring" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="150" stroke-linecap="round" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50"/>
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="streakCount" class="text-2xl font-bold text-slate-900">0</span>
+                            <span class="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Days</span>
+                        </div>
+                    </div>
+                    <div class="text-center md:text-left">
+                        <h2 class="text-2xl font-bold text-slate-900">Keep up the momentum!</h2>
+                        <p class="text-slate-500 mt-1" id="welcomeText">You are following the Fat Loss program.</p>
+                        <div class="flex flex-wrap justify-center md:justify-start gap-3 mt-4">
+                            <span class="px-3 py-1 bg-indigo-50 text-indigo-600 text-xs font-bold rounded-full uppercase tracking-tighter" id="tagGoal">Muscle Gain</span>
+                            <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-xs font-bold rounded-full uppercase tracking-tighter" id="tagDiet">Vegan</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card rounded-3xl p-8 flex flex-col justify-between">
+                    <div>
+                        <span class="text-slate-400 text-xs font-bold uppercase tracking-widest">Current Weight</span>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h3 id="currentWeightDisplay" class="text-4xl font-black text-slate-900">0.0</h3>
+                            <span class="text-slate-400 font-bold text-lg">kg</span>
+                        </div>
+                    </div>
+                    <button id="updateWeightBtn" class="mt-4 w-full py-2 border-2 border-slate-100 rounded-xl text-slate-600 font-bold hover:bg-slate-50 transition-all text-sm">Update Weight</button>
+                </div>
+            </div>
+
+            <!-- Main Planner -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Workout Card -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                            Today's Workout
+                        </h3>
+                        <span class="text-xs font-bold text-indigo-600 px-2 py-1 bg-indigo-50 rounded" id="todayDay">Day 1</span>
+                    </div>
+                    <div id="workoutList" class="p-6 flex-grow space-y-4 custom-scrollbar overflow-y-auto max-h-[400px]">
+                        <!-- JS injection -->
+                    </div>
+                    <div class="p-6 bg-slate-50">
+                        <button id="completeWorkoutBtn" class="w-full py-4 bg-emerald-500 text-white rounded-2xl font-bold hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-100">
+                            Mark Session Complete
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Diet Card -->
+                <div class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-white">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path></svg>
+                            Nutrition Plan
+                        </h3>
+                        <div id="calorieTarget" class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded">2400 kcal</div>
+                    </div>
+                    <div id="dietList" class="p-6 flex-grow space-y-6">
+                        <!-- JS injection -->
+                    </div>
+                    <div class="p-6 mt-auto">
+                        <div class="bg-indigo-50 p-4 rounded-2xl flex items-center gap-4">
+                            <div class="text-indigo-600">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+                            </div>
+                            <p class="text-xs text-indigo-700 font-medium">Drink at least 3L of water today to stay hydrated during your workout.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Placeholder -->
+    <div id="modalOverlay" class="fixed inset-0 bg-slate-900/50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full">
+            <h3 class="text-xl font-bold mb-4">Update Weight</h3>
+            <input type="number" id="newWeightInput" step="0.1" class="w-full px-4 py-3 rounded-xl border border-slate-200 mb-4" placeholder="Enter kg">
+            <div class="flex gap-3">
+                <button id="cancelModal" class="flex-1 py-3 text-slate-500 font-bold hover:bg-slate-50 rounded-xl">Cancel</button>
+                <button id="saveWeight" class="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * STATIC DATA TABLES (The "Rules")
+         */
+        const PROGRAMS = {
+            "fat-loss": {
+                name: "Fat Loss & Conditioning",
+                calories: 1800,
+                workouts: [
+                    { name: "Burpees", sets: "4 Sets", reps: "12 Reps", rest: "30s" },
+                    { name: "Mountain Climbers", sets: "4 Sets", reps: "30 Sec", rest: "30s" },
+                    { name: "Jumping Squats", sets: "3 Sets", reps: "15 Reps", rest: "45s" },
+                    { name: "Push Ups", sets: "3 Sets", reps: "Max Reps", rest: "60s" },
+                    { name: "Plank Hold", sets: "3 Sets", reps: "45 Sec", rest: "30s" }
+                ],
+                diet: {
+                    breakfast: { title: "Protein Oats", desc: "50g Oats + 1 scoop Protein + Berries" },
+                    lunch: { title: "Chicken Salad", desc: "150g Grilled Chicken + Large Green Salad" },
+                    dinner: { title: "Baked Fish", desc: "150g White fish + Steamed Broccoli" }
+                }
+            },
+            "muscle-gain": {
+                name: "Hypertrophy Program",
+                calories: 2800,
+                workouts: [
+                    { name: "Barbell Squats", sets: "4 Sets", reps: "8-10 Reps", rest: "90s" },
+                    { name: "Bench Press", sets: "4 Sets", reps: "8-10 Reps", rest: "90s" },
+                    { name: "Deadlifts", sets: "3 Sets", reps: "6-8 Reps", rest: "120s" },
+                    { name: "Pull Ups", sets: "3 Sets", reps: "To Failure", rest: "60s" },
+                    { name: "Overhead Press", sets: "3 Sets", reps: "10-12 Reps", rest: "60s" }
+                ],
+                diet: {
+                    breakfast: { title: "Power Eggs", desc: "3 Whole Eggs + 2 Slices Whole Grain Toast" },
+                    lunch: { title: "Beef & Rice", desc: "150g Lean Beef + 1 Cup Brown Rice" },
+                    dinner: { title: "Pasta & Chicken", desc: "100g Pasta + 150g Chicken + Olive Oil" }
+                }
+            },
+            "general": {
+                name: "Vitality & Health",
+                calories: 2200,
+                workouts: [
+                    { name: "Bodyweight Squats", sets: "3 Sets", reps: "20 Reps", rest: "30s" },
+                    { name: "Walking Lunges", sets: "3 Sets", reps: "12 Each Leg", rest: "30s" },
+                    { name: "Glute Bridges", sets: "3 Sets", reps: "15 Reps", rest: "30s" },
+                    { name: "Crunches", sets: "3 Sets", reps: "20 Reps", rest: "30s" },
+                    { name: "Brisk Walk", sets: "1 Session", reps: "20 Mins", rest: "-" }
+                ],
+                diet: {
+                    breakfast: { title: "Greek Yogurt", desc: "1 Cup Yogurt + Granola + Honey" },
+                    lunch: { title: "Quinoa Bowl", desc: "Quinoa + Chickpeas + Avocado + Spinach" },
+                    dinner: { title: "Turkey Wrap", desc: "Whole Wheat Wrap + Turkey + Hummus" }
+                }
+            }
+        };
+
+        // DOM Elements
+        const onboardingView = document.getElementById('onboardingView');
+        const dashboardView = document.getElementById('dashboardView');
+        const onboardingForm = document.getElementById('onboardingForm');
+        const workoutList = document.getElementById('workoutList');
+        const dietList = document.getElementById('dietList');
+        const modalOverlay = document.getElementById('modalOverlay');
+
+        /**
+         * CORE APP LOGIC
+         */
+        let state = {
+            user: null,
+            streak: 0,
+            lastCompleted: null
+        };
+
+        function init() {
+            const saved = localStorage.getItem('fitTrackState');
+            if (saved) {
+                state = JSON.parse(saved);
+                showDashboard();
+            } else {
+                showOnboarding();
+            }
+        }
+
+        function showOnboarding() {
+            onboardingView.classList.remove('hidden');
+            dashboardView.classList.add('hidden');
+        }
+
+        function showDashboard() {
+            onboardingView.classList.add('hidden');
+            dashboardView.classList.remove('hidden');
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            const plan = PROGRAMS[state.user.goal];
+            
+            // Text updates
+            document.getElementById('welcomeText').innerText = `You are following the ${plan.name}.`;
+            document.getElementById('currentWeightDisplay').innerText = state.user.weight;
+            document.getElementById('tagGoal').innerText = state.user.goal.replace('-', ' ');
+            document.getElementById('tagDiet').innerText = state.user.dietPref;
+            document.getElementById('calorieTarget').innerText = `${plan.calories} kcal`;
+            document.getElementById('streakCount').innerText = state.streak;
+
+            // Progress Ring Calculation
+            const offset = 251.2 - (Math.min(state.streak, 7) / 7) * 251.2;
+            document.getElementById('progressCircle').style.strokeDashoffset = offset;
+
+            // Render Workouts
+            workoutList.innerHTML = plan.workouts.map((w, i) => `
+                <div class="flex items-center justify-between p-4 bg-slate-50 hover:bg-white rounded-2xl transition-all border border-transparent hover:border-slate-100">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                            ${i + 1}
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-800">${w.name}</h4>
+                            <p class="text-xs text-slate-400 font-medium">${w.sets} • ${w.reps}</p>
+                        </div>
+                    </div>
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter bg-white px-2 py-1 rounded border">
+                        Rest ${w.rest}
+                    </div>
+                </div>
+            `).join('');
+
+            // Render Diet
+            const dietItems = [
+                { id: 'Breakfast', ...plan.diet.breakfast, icon: '🍳' },
+                { id: 'Lunch', ...plan.diet.lunch, icon: '🥗' },
+                { id: 'Dinner', ...plan.diet.dinner, icon: '🍲' }
+            ];
+
+            dietList.innerHTML = dietItems.map(item => `
+                <div class="flex gap-4">
+                    <div class="text-2xl">${item.icon}</div>
+                    <div>
+                        <h4 class="text-xs font-bold text-indigo-600 uppercase tracking-widest">${item.id}</h4>
+                        <h5 class="font-bold text-slate-900">${item.title}</h5>
+                        <p class="text-sm text-slate-500">${item.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * EVENT LISTENERS
+         */
+        onboardingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            state.user = {
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                height: document.getElementById('height').value,
+                weight: document.getElementById('weight').value,
+                goal: document.getElementById('goal').value,
+                pref: document.getElementById('preference').value,
+                dietPref: document.getElementById('dietPref').value
+            };
+            saveState();
+            showDashboard();
+        });
+
+        document.getElementById('completeWorkoutBtn').addEventListener('click', () => {
+            const today = new Date().toDateString();
+            if (state.lastCompleted === today) {
+                showToast("Already completed for today!");
+                return;
+            }
+            state.streak++;
+            state.lastCompleted = today;
+            saveState();
+            renderDashboard();
+            showToast("Great job! Session logged.");
+        });
+
+        document.getElementById('updateWeightBtn').addEventListener('click', () => {
+            modalOverlay.classList.remove('hidden');
+        });
+
+        document.getElementById('cancelModal').addEventListener('click', () => {
+            modalOverlay.classList.add('hidden');
+        });
+
+        document.getElementById('saveWeight').addEventListener('click', () => {
+            const newW = document.getElementById('newWeightInput').value;
+            if (newW) {
+                state.user.weight = newW;
+                saveState();
+                renderDashboard();
+                modalOverlay.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            if(confirm("Are you sure? This will delete all your progress.")) {
+                localStorage.removeItem('fitTrackState');
+                location.reload();
+            }
+        });
+
+        function saveState() {
+            localStorage.setItem('fitTrackState', JSON.stringify(state));
+        }
+
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = "fixed bottom-8 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl font-bold shadow-2xl z-50 animate-bounce";
+            toast.innerText = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Initialize App
+        init();
+
+    </script>
+</body>
+</html>
